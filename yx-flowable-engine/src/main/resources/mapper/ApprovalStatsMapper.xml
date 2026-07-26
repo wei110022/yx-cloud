@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yx.flowable.mapper.ApprovalStatsMapper">
+
+    <resultMap id="ProcessGroupResult" type="com.yx.flowable.domain.approval.ProcessGroupVO">
+        <result property="processDefinitionKey" column="processDefinitionKey"/>
+        <result property="processName"          column="processName"/>
+        <result property="count"                column="count"/>
+    </resultMap>
+
+    <!-- 待办分组统计：查询 act_ru_task 按流程定义分组 -->
+    <select id="selectTodoGroupStats" resultMap="ProcessGroupResult">
+        SELECT p.KEY_  AS processDefinitionKey,
+               p.NAME_ AS processName,
+               COUNT(*) AS count
+        FROM ACT_RU_TASK t
+        INNER JOIN ACT_RE_PROCDEF p ON t.PROC_DEF_ID_ = p.ID_
+        WHERE t.ASSIGNEE_ = #{userId}
+           OR t.ID_ IN (
+               SELECT il.TASK_ID_ FROM ACT_RU_IDENTITYLINK il
+               WHERE il.USER_ID_ = #{userId} AND il.TYPE_ = 'candidate'
+           )
+        GROUP BY p.KEY_, p.NAME_
+        HAVING COUNT(*) > 0
+        ORDER BY COUNT(*) DESC
+    </select>
+
+    <!-- 已办分组统计：查询 act_hi_taskinst（END_TIME_ IS NOT NULL）按流程定义分组 -->
+    <select id="selectDoneGroupStats" resultMap="ProcessGroupResult">
+        SELECT p.KEY_  AS processDefinitionKey,
+               p.NAME_ AS processName,
+               COUNT(*) AS count
+        FROM ACT_HI_TASKINST t
+        INNER JOIN ACT_RE_PROCDEF p ON t.PROC_DEF_ID_ = p.ID_
+        WHERE t.ASSIGNEE_ = #{userId}
+          AND t.END_TIME_ IS NOT NULL
+        GROUP BY p.KEY_, p.NAME_
+        HAVING COUNT(*) > 0
+        ORDER BY COUNT(*) DESC
+    </select>
+
+    <!-- 抄送分组统计：查询 yx_flowable_cc 抄送表按流程定义分组（自包含，不跨表） -->
+    <select id="selectCopyGroupStats" resultMap="ProcessGroupResult">
+        SELECT cc.process_definition_key AS processDefinitionKey,
+               cc.process_name AS processName,
+               COUNT(*) AS count
+        FROM yx_flowable_cc cc
+        WHERE cc.user_id = #{userId}
+          AND cc.process_definition_key IS NOT NULL
+        GROUP BY cc.process_definition_key, cc.process_name
+        HAVING COUNT(*) > 0
+        ORDER BY COUNT(*) DESC
+    </select>
+
+    <!-- 我发起的分组统计：查询所有流程实例（含已结束）按流程定义分组 -->
+    <select id="selectMineGroupStats" resultMap="ProcessGroupResult">
+        SELECT p.KEY_  AS processDefinitionKey,
+               p.NAME_ AS processName,
+               COUNT(*) AS count
+        FROM ACT_HI_PROCINST pi
+        INNER JOIN ACT_RE_PROCDEF p ON pi.PROC_DEF_ID_ = p.ID_
+        WHERE pi.START_USER_ID_ = #{userId}
+        GROUP BY p.KEY_, p.NAME_
+        HAVING COUNT(*) > 0
+        ORDER BY COUNT(*) DESC
+    </select>
+
+    <!-- 趋势统计：按天聚合审批完成数 -->
+    <select id="selectTrendStats" resultType="com.yx.flowable.domain.approval.TrendPointVO">
+        SELECT DATE(t.END_TIME_) AS date,
+               COUNT(*)          AS count
+        FROM ACT_HI_TASKINST t
+        WHERE t.ASSIGNEE_ = #{userId}
+          AND t.END_TIME_ IS NOT NULL
+          AND t.END_TIME_ >= #{startDate}
+        GROUP BY DATE(t.END_TIME_)
+        ORDER BY DATE(t.END_TIME_) ASC
+    </select>
+
+    <!-- 最近审批动态：关联流程定义获取流程名称 -->
+    <select id="selectRecentActivities" resultType="com.yx.flowable.domain.approval.ActivityVO">
+        SELECT t.PROC_INST_ID_  AS processInstanceId,
+               p.NAME_           AS processName,
+               t.ASSIGNEE_       AS operatorId,
+               t.DELETE_REASON_  AS deleteReason,
+               t.END_TIME_       AS operateTime
+        FROM ACT_HI_TASKINST t
+        INNER JOIN ACT_RE_PROCDEF p ON t.PROC_DEF_ID_ = p.ID_
+        WHERE t.ASSIGNEE_ = #{userId}
+          AND t.END_TIME_ IS NOT NULL
+        ORDER BY t.END_TIME_ DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

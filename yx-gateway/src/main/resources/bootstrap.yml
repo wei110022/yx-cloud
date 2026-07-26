@@ -1,0 +1,48 @@
+# Tomcat
+server:
+  port: 8080
+# Spring
+spring:
+  main:
+    web-application-type: reactive
+  application:
+    # 应用名称
+    name: yx-gateway
+  profiles:
+    # 环境配置
+    active: dev
+  cloud:
+    nacos:
+      discovery:
+        # 服务注册地址
+        server-addr: localhost:8848
+        username: nacos
+        password: nacos
+        namespace: public
+      config:
+        # 配置中心地址
+        server-addr: localhost:8848
+        username: nacos
+        password: nacos
+        namespace: public
+    sentinel:
+      # 取消控制台懒加载
+      eager: true
+      transport:
+        # 控制台地址
+        dashboard: localhost:8082
+      # nacos配置持久化
+      datasource:
+        ds1:
+          nacos:
+            server-addr: localhost:8848
+            dataId: sentinel-yx-gateway
+            groupId: DEFAULT_GROUP
+            data-type: json
+            rule-type: gw-flow
+  config:
+    # 配置文件格式
+    file-extension: yml
+    import:
+      - optional:nacos:application-${spring.profiles.active}.${spring.config.file-extension}
+      - optional:nacos:${spring.application.name}-${spring.profiles.active}.${spring.config.file-extension}

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yx.document.mapper.DocShareMapper">
+
+    <resultMap type="com.yx.document.domain.DocShare" id="DocShareResult">
+        <id     property="id"           column="id" />
+        <result property="documentId"   column="document_id" />
+        <result property="userId"       column="user_id" />
+        <result property="userName"     column="user_name" />
+        <result property="permission"   column="permission" />
+        <result property="sharerId"     column="sharer_id" />
+        <result property="sharerName"   column="sharer_name" />
+        <result property="createTime"   column="create_time" />
+    </resultMap>
+
+    <sql id="selectShareVo">
+        select id, document_id, user_id, user_name, permission, sharer_id, sharer_name, create_time
+        from doc_share
+    </sql>
+
+    <select id="selectShareById" parameterType="Long" resultMap="DocShareResult">
+        <include refid="selectShareVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectShareByDocumentId" parameterType="Long" resultMap="DocShareResult">
+        <include refid="selectShareVo"/>
+        where document_id = #{documentId}
+        order by create_time desc
+    </select>
+
+    <select id="selectShareByUserId" parameterType="Long" resultMap="DocShareResult">
+        <include refid="selectShareVo"/>
+        where user_id = #{userId}
+        order by create_time desc
+    </select>
+
+    <insert id="insertShare" parameterType="com.yx.document.domain.DocShare" useGeneratedKeys="true" keyProperty="id">
+        insert into doc_share (
+            document_id, user_id, user_name, permission, sharer_id, sharer_name, create_time
+        ) values (
+            #{documentId}, #{userId}, #{userName}, #{permission}, #{sharerId}, #{sharerName}, now()
+        )
+    </insert>
+
+    <update id="updateShare" parameterType="com.yx.document.domain.DocShare">
+        update doc_share
+        <set>
+            <if test="permission != null">permission = #{permission},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteShareById" parameterType="Long">
+        delete from doc_share where id = #{id}
+    </delete>
+
+    <delete id="deleteShareByDocAndUser">
+        delete from doc_share where document_id = #{documentId} and user_id = #{userId}
+    </delete>
+
+</mapper>

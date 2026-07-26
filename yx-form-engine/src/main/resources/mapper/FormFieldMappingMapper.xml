@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yx.form.mapper.FormFieldMappingMapper">
+
+    <resultMap id="FormFieldMappingResult" type="com.yx.form.domain.FormFieldMapping">
+        <id     property="id"               column="id"                />
+        <result property="formDefinitionId" column="form_definition_id" />
+        <result property="formKey"          column="form_key"          />
+        <result property="fieldId"          column="field_id"          />
+        <result property="fieldName"        column="field_name"        />
+        <result property="fieldType"        column="field_type"        />
+        <result property="fieldSubType"     column="field_sub_type"    />
+        <result property="tableName"        column="table_name"        />
+        <result property="columnName"       column="column_name"       />
+        <result property="columnType"       column="column_type"       />
+        <result property="deleted"          column="deleted"           />
+        <result property="sortOrder"        column="sort_order"        />
+        <result property="detailKey"        column="detail_key"        />
+        <result property="createTime"       column="create_time"       />
+        <result property="updateTime"       column="update_time"       />
+    </resultMap>
+
+    <sql id="selectFormFieldMappingVo">
+        select id, form_definition_id, form_key, field_id, field_name, field_type, field_sub_type,
+               table_name, column_name, column_type, deleted, sort_order, detail_key,
+               create_time, update_time
+        from form_field_mapping
+    </sql>
+
+    <insert id="insert" parameterType="com.yx.form.domain.FormFieldMapping">
+        insert into form_field_mapping (
+            id, form_definition_id, form_key, field_id, field_name, field_type, field_sub_type,
+            table_name, column_name, column_type, deleted, sort_order, detail_key,
+            create_time, update_time
+        ) values (
+            #{id}, #{formDefinitionId}, #{formKey}, #{fieldId}, #{fieldName}, #{fieldType}, #{fieldSubType},
+            #{tableName}, #{columnName}, #{columnType}, #{deleted}, #{sortOrder}, #{detailKey},
+            #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <insert id="batchInsert" parameterType="java.util.List">
+        insert into form_field_mapping (
+            id, form_definition_id, form_key, field_id, field_name, field_type, field_sub_type,
+            table_name, column_name, column_type, deleted, sort_order, detail_key,
+            create_time, update_time
+        ) values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.formDefinitionId}, #{item.formKey}, #{item.fieldId}, #{item.fieldName},
+             #{item.fieldType}, #{item.fieldSubType}, #{item.tableName}, #{item.columnName}, #{item.columnType},
+             #{item.deleted}, #{item.sortOrder}, #{item.detailKey}, #{item.createTime}, #{item.updateTime})
+        </foreach>
+    </insert>
+
+    <select id="selectByFormDefinitionId" parameterType="Long" resultMap="FormFieldMappingResult">
+        <include refid="selectFormFieldMappingVo"/>
+        where form_definition_id = #{formDefinitionId} and deleted = 0
+        order by sort_order asc
+    </select>
+
+    <select id="selectAllByFormKey" parameterType="String" resultMap="FormFieldMappingResult">
+        <include refid="selectFormFieldMappingVo"/>
+        where form_key = #{formKey}
+        order by sort_order asc
+    </select>
+
+    <select id="selectNonDeletedByFormKey" parameterType="String" resultMap="FormFieldMappingResult">
+        <include refid="selectFormFieldMappingVo"/>
+        where form_key = #{formKey} and deleted = 0
+        order by sort_order asc
+    </select>
+
+    <update id="updateDeleted">
+        update form_field_mapping
+        set deleted = #{deleted}, update_time = now()
+        where id = #{id}
+    </update>
+
+    <update id="updateFieldType">
+        update form_field_mapping
+        set field_type = #{fieldType}, field_sub_type = #{fieldSubType},
+            column_type = #{columnType}, update_time = now()
+        where id = #{id}
+    </update>
+
+    <delete id="deleteByFormDefinitionId" parameterType="Long">
+        delete from form_field_mapping where form_definition_id = #{formDefinitionId}
+    </delete>
+
+</mapper>

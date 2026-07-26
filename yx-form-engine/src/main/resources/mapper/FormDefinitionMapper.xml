@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yx.form.mapper.FormDefinitionMapper">
+
+    <resultMap id="FormDefinitionResult" type="com.yx.form.domain.FormDefinition">
+        <id     property="id"         column="id"          />
+        <result property="name"       column="name"        />
+        <result property="formKey"    column="form_key"    />
+        <result property="formJson"   column="form_json"   />
+        <result property="status"     column="status"      />
+        <result property="engineType" column="engine_type"  />
+        <result property="syncStatus" column="sync_status"  />
+        <result property="createBy"   column="create_by"   />
+        <result property="createTime" column="create_time"  />
+        <result property="updateBy"   column="update_by"   />
+        <result property="updateTime" column="update_time"  />
+    </resultMap>
+
+    <resultMap id="FormDefinitionSimpleResult" type="com.yx.form.domain.vo.FormDefinitionSimpleVO">
+        <id     property="id"      column="id"       />
+        <result property="name"    column="name"     />
+        <result property="formKey" column="form_key" />
+    </resultMap>
+
+    <sql id="selectFormDefinitionVo">
+        select id, name, form_key, form_json, status, engine_type, sync_status,
+               create_by, create_time, update_by, update_time
+        from form_definition
+    </sql>
+
+    <insert id="insert" parameterType="com.yx.form.domain.FormDefinition">
+        insert into form_definition (
+            id, name, form_key, form_json, status, engine_type, sync_status,
+            create_by, create_time, update_by, update_time
+        ) values (
+            #{id}, #{name}, #{formKey}, #{formJson}, #{status}, #{engineType}, #{syncStatus},
+            #{createBy}, #{createTime}, #{updateBy}, #{updateTime}
+        )
+    </insert>
+
+    <select id="selectById" parameterType="Long" resultMap="FormDefinitionResult">
+        <include refid="selectFormDefinitionVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectPage" resultMap="FormDefinitionResult">
+        <include refid="selectFormDefinitionVo"/>
+        where 1=1
+        <if test="name != null and name != ''">
+            and name like concat('%', #{name}, '%')
+        </if>
+        <if test="formKey != null and formKey != ''">
+            and form_key like concat('%', #{formKey}, '%')
+        </if>
+        <if test="status != null and status != ''">
+            and status = #{status}
+        </if>
+        <if test="syncStatus != null and syncStatus != ''">
+            and sync_status = #{syncStatus}
+        </if>
+        order by create_time desc
+    </select>
+
+    <update id="updateSyncStatus">
+        update form_definition
+        set sync_status = #{syncStatus}, update_time = now()
+        where id = #{id}
+    </update>
+
+    <update id="updateById" parameterType="com.yx.form.domain.FormDefinition">
+        update form_definition
+        set name = #{name}, form_json = #{formJson}, engine_type = #{engineType},
+            sync_status = #{syncStatus}, update_by = #{updateBy}, update_time = #{updateTime}
+        where id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        update form_definition
+        set status = #{status}, update_time = now()
+        where form_key = #{formKey}
+    </update>
+
+    <delete id="deleteById" parameterType="Long">
+        delete from form_definition where id = #{id}
+    </delete>
+
+    <delete id="deleteByFormKey" parameterType="String">
+        delete from form_definition where form_key = #{formKey}
+    </delete>
+
+    <select id="selectAllNormal" resultMap="FormDefinitionSimpleResult">
+        select id, name, form_key
+        from form_definition
+        where status = 'normal'
+        order by create_time desc
+    </select>
+
+    <select id="countByFormKey" parameterType="String" resultType="int">
+        select count(*) from form_definition where form_key = #{formKey}
+    </select>
+
+</mapper>

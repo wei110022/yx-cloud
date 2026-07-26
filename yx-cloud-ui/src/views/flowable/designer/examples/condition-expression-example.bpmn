@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://flowable.org/test">
+  
+  <process id="conditionExampleProcess" name="条件表达式示例流程" isExecutable="true">
+    
+    <!-- 开始事件 -->
+    <startEvent id="startEvent" name="开始" />
+    
+    <!-- 用户任务：提交申请 -->
+    <userTask id="submitTask" name="提交申请" flowable:assignee="${initiator}" />
+    
+    <!-- 排他网关：审批判断 -->
+    <exclusiveGateway id="approvalGateway" name="审批判断" default="defaultFlow" />
+    
+    <!-- 用户任务：通过处理 -->
+    <userTask id="approvedTask" name="通过处理" flowable:assignee="${approver}" />
+    
+    <!-- 用户任务：拒绝处理 -->
+    <userTask id="rejectedTask" name="拒绝处理" flowable:assignee="${approver}" />
+    
+    <!-- 用户任务：其他处理（默认流） -->
+    <userTask id="otherTask" name="其他处理" flowable:assignee="${approver}" />
+    
+    <!-- 结束事件 -->
+    <endEvent id="endEvent" name="结束" />
+    
+    <!-- 连线 -->
+    <sequenceFlow id="flow1" sourceRef="startEvent" targetRef="submitTask" />
+    <sequenceFlow id="flow2" sourceRef="submitTask" targetRef="approvalGateway" />
+    
+    <!-- 条件连线：审批通过 -->
+    <sequenceFlow id="approvedFlow" name="通过" sourceRef="approvalGateway" targetRef="approvedTask">
+      <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+    </sequenceFlow>
+    
+    <!-- 条件连线：审批拒绝 -->
+    <sequenceFlow id="rejectedFlow" name="拒绝" sourceRef="approvalGateway" targetRef="rejectedTask">
+      <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+    </sequenceFlow>
+    
+    <!-- 默认连线：其他情况 -->
+    <sequenceFlow id="defaultFlow" name="其他" sourceRef="approvalGateway" targetRef="otherTask" />
+    
+    <sequenceFlow id="flow6" sourceRef="approvedTask" targetRef="endEvent" />
+    <sequenceFlow id="flow7" sourceRef="rejectedTask" targetRef="endEvent" />
+    <sequenceFlow id="flow8" sourceRef="otherTask" targetRef="endEvent" />
+    
+  </process>
+  
+  <!-- 图形信息（简化版） -->
+  <bpmndi:BPMNDiagram id="BPMNDiagram_conditionExampleProcess">
+    <bpmndi:BPMNPlane id="BPMNPlane_conditionExampleProcess" bpmnElement="conditionExampleProcess">
+      <!-- 省略图形坐标信息 -->
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  
+</definitions>

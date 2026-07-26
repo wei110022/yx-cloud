@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flowable 扩展属性测试</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    h1 {
+      color: #333;
+    }
+    .test-section {
+      margin: 20px 0;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      background: #f9f9f9;
+    }
+    .success {
+      color: #67c23a;
+      font-weight: bold;
+    }
+    .error {
+      color: #f56c6c;
+      font-weight: bold;
+    }
+    pre {
+      background: #fff;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      overflow-x: auto;
+    }
+    button {
+      padding: 8px 16px;
+      background: #409eff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover {
+      background: #66b1ff;
+    }
+    #canvas {
+      border: 1px solid #ddd;
+      height: 400px;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Flowable 扩展属性集成测试</h1>
+  
+  <div class="test-section">
+    <h2>测试说明</h2>
+    <p>此页面用于验证 Flowable 扩展属性是否正确集成到 bpmn-js 中。</p>
+    <p><strong>注意：</strong>此测试需要在前端项目中运行，因为需要访问 node_modules 中的依赖。</p>
+  </div>
+
+  <div class="test-section">
+    <h2>验证步骤</h2>
+    <ol>
+      <li>在前端项目中打开 bpmn-editor.vue 页面</li>
+      <li>创建一个新的流程模型</li>
+      <li>在画布上添加一个用户任务</li>
+      <li>点击「导出 XML」按钮</li>
+      <li>检查导出的 XML 是否包含以下内容：
+        <pre>&lt;definitions xmlns:flowable="http://flowable.org/bpmn" ...&gt;</pre>
+      </li>
+    </ol>
+  </div>
+
+  <div class="test-section">
+    <h2>预期结果</h2>
+    <p>✅ XML 中应包含 Flowable 命名空间声明</p>
+    <p>✅ modeler 可以识别 Flowable 扩展属性</p>
+    <p>✅ 为后续属性面板扩展奠定基础</p>
+  </div>
+
+  <div class="test-section">
+    <h2>浏览器控制台验证</h2>
+    <p>在 bpmn-editor.vue 页面的浏览器控制台中执行以下代码：</p>
+    <pre>
+// 获取 modeler 实例（需要在组件中暴露到 window）
+const modeler = window.__bpmnModeler
+
+// 检查 moddle 扩展
+if (modeler) {
+  const moddle = modeler.get('moddle')
+  const flowablePackage = moddle.getPackage('flowable')
+  console.log('Flowable 扩展已注册:', flowablePackage)
+  
+  // 导出 XML 并检查命名空间
+  modeler.saveXML({ format: true }).then(result => {
+    console.log('导出的 XML:', result.xml)
+    if (result.xml.includes('xmlns:flowable="http://flowable.org/bpmn"')) {
+      console.log('✅ Flowable 命名空间已正确注册')
+    } else {
+      console.log('❌ Flowable 命名空间未找到')
+    }
+  })
+} else {
+  console.log('❌ modeler 实例未找到，请确保在 bpmn-editor.vue 页面中执行')
+}
+    </pre>
+  </div>
+
+  <div class="test-section">
+    <h2>手动测试清单</h2>
+    <ul>
+      <li>
+        <input type="checkbox" id="test1">
+        <label for="test1">启动前端项目 (npm run dev)</label>
+      </li>
+      <li>
+        <input type="checkbox" id="test2">
+        <label for="test2">访问流程模型页面</label>
+      </li>
+      <li>
+        <input type="checkbox" id="test3">
+        <label for="test3">点击「新建模型」，选择「自研设计器」</label>
+      </li>
+      <li>
+        <input type="checkbox" id="test4">
+        <label for="test4">在画布上添加元素（用户任务、服务任务等）</label>
+      </li>
+      <li>
+        <input type="checkbox" id="test5">
+        <label for="test5">点击「导出 XML」按钮</label>
+      </li>
+      <li>
+        <input type="checkbox" id="test6">
+        <label for="test6">检查 XML 中是否包含 xmlns:flowable 命名空间</label>
+      </li>
+      <li>
+        <input type="checkbox" id="test7">
+        <label for="test7">在浏览器控制台执行验证代码</label>
+      </li>
+    </ul>
+  </div>
+
+  <div class="test-section">
+    <h2>示例 XML 输出</h2>
+    <p>正确集成后，导出的 XML 应类似于：</p>
+    <pre>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:flowable="http://flowable.org/bpmn"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+  typeLanguage="http://www.w3.org/2001/XMLSchema"
+  expressionLanguage="http://www.w3.org/1999/XPath"
+  targetNamespace="http://www.flowable.org/processdef"&gt;
+  &lt;process id="process" name="新流程" isExecutable="true"&gt;
+    &lt;startEvent id="startEvent1" name="开始" /&gt;
+    &lt;userTask id="userTask1" name="用户任务" flowable:assignee="${assignee}" /&gt;
+  &lt;/process&gt;
+  ...
+&lt;/definitions&gt;</pre>
+  </div>
+
+  <div class="test-section">
+    <h2>故障排除</h2>
+    <h3>如果命名空间未出现：</h3>
+    <ul>
+      <li>检查 camunda-bpmn-moddle 是否已安装 (npm list camunda-bpmn-moddle)</li>
+      <li>检查 bpmn-editor.vue 中的导入语句是否正确</li>
+      <li>检查 moddleExtensions 配置是否正确</li>
+      <li>清除缓存并重新构建项目 (npm run build:prod)</li>
+    </ul>
+  </div>
+
+  <script>
+    console.log('Flowable 扩展属性测试页面已加载');
+    console.log('请按照测试说明在实际的 bpmn-editor.vue 页面中进行验证');
+  </script>
+</body>
+</html>

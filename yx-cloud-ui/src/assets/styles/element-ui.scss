@@ -1,0 +1,640 @@
+// cover some element-ui styles
+
+// --- 全局文字颜色层级 ---
+:root {
+  --el-text-color-primary: #1D2129;    // 标题、表头、正文
+  --el-text-color-regular: #1D2129;    // 表体数据
+  --el-text-color-secondary: #4E5969;  // 表单label、次要信息
+  --el-text-color-placeholder: #86909C; // placeholder
+  --el-text-color-disabled: #C9CDD4;   // 禁用态
+  --el-table-text-color: #1D2129;      // 表格文字
+  --el-table-header-text-color: #1D2129; // 表头文字
+}
+
+.el-breadcrumb__inner,
+.el-breadcrumb__inner a {
+  font-weight: 400 !important;
+}
+
+.el-upload {
+  input[type="file"] {
+    display: none !important;
+  }
+}
+
+.el-upload__input {
+  display: none;
+}
+
+.cell {
+  .el-tag {
+    margin-right: 0px;
+  }
+}
+
+.small-padding {
+  .cell {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+}
+
+.fixed-width {
+  .el-button--mini {
+    padding: 7px 10px;
+    width: 60px;
+  }
+}
+
+.status-col {
+  .cell {
+    padding: 0 10px;
+    text-align: center;
+
+    .el-tag {
+      margin-right: 0px;
+    }
+  }
+}
+
+// to fixed https://github.com/ElemeFE/element/issues/2461
+.el-dialog {
+  transform: none;
+  left: 0;
+  position: relative;
+  margin: 0 auto;
+  border-radius: 12px;
+
+  .el-dialog__header {
+    .el-dialog__title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1F2329;
+    }
+  }
+}
+
+// refine element ui upload
+.upload-container {
+  .el-upload {
+    width: 100%;
+
+    .el-upload-dragger {
+      width: 100%;
+      height: 200px;
+    }
+  }
+}
+
+// dropdown
+.el-dropdown-menu {
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+
+  a {
+    display: block
+  }
+}
+
+// fix date-picker ui bug in filter-item
+.el-range-editor.el-input__inner {
+  display: inline-flex !important;
+}
+
+// to fix el-date-picker css style
+.el-range-separator {
+  box-sizing: content-box;
+}
+
+.el-menu--collapse
+  > div
+  > .el-submenu
+  > .el-submenu__title
+  .el-submenu__icon-arrow {
+  display: none;
+}
+
+.el-dropdown .el-dropdown-link{
+  color: var(--el-color-primary) !important;
+}
+
+
+// Feishu-style global component overrides
+
+// Card
+.el-card {
+  border-radius: 8px;
+}
+
+// Button — 统一三种颜色：主色(蓝)、成功(绿)、危险(红)
+.el-button {
+  border-radius: 6px;
+}
+
+// warning 按钮统一为 primary 风格
+.el-button--warning {
+  --el-button-bg-color: var(--el-color-primary);
+  --el-button-border-color: var(--el-color-primary);
+  --el-button-hover-bg-color: var(--el-color-primary-light-3);
+  --el-button-hover-border-color: var(--el-color-primary-light-3);
+  --el-button-active-bg-color: var(--el-color-primary-dark-2);
+  --el-button-active-border-color: var(--el-color-primary-dark-2);
+}
+
+// info 按钮统一为朴素灰色风格
+.el-button--info {
+  --el-button-bg-color: #F5F6F7;
+  --el-button-border-color: #DCDFE6;
+  --el-button-text-color: #1F2329;
+  --el-button-hover-bg-color: #E8E9EB;
+  --el-button-hover-border-color: #C0C4CC;
+  --el-button-hover-text-color: #1F2329;
+  --el-button-active-bg-color: #DCDFE6;
+  --el-button-active-border-color: #C0C4CC;
+}
+
+// Input
+.el-input__wrapper {
+  border-radius: 6px;
+}
+
+// Table
+.el-table {
+  border-radius: 8px;
+}
+
+// Pagination active page
+.el-pagination .el-pager li.is-active {
+  color: #FFFFFF;
+  background-color: #3370FF;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+// Pagination Feishu style
+.el-pagination {
+  .el-pager li {
+    border-radius: 6px;
+    min-width: 32px;
+    height: 32px;
+    line-height: 32px;
+    font-size: 14px;
+
+    &:hover:not(.is-active) {
+      color: #3370FF;
+      background-color: rgba(51, 112, 255, 0.08);
+    }
+  }
+
+  .btn-prev,
+  .btn-next {
+    border-radius: 6px;
+    min-width: 32px;
+    height: 32px;
+  }
+
+  .el-pagination__sizes .el-select .el-input__wrapper {
+    border-radius: 6px;
+  }
+}
+
+// Form label
+.el-form-item__label {
+  font-weight: 500;
+  color: #4E5969;
+}
+
+// Tree
+.el-tree-node__content:hover {
+  background-color: #F5F6F7;
+}
+
+.el-tree-node.is-current > .el-tree-node__content {
+  background-color: rgba(51, 112, 255, 0.1);
+}
+
+// Message
+.el-message {
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+// ============================================
+// Feishu-style: Table & List Search Page
+// ============================================
+
+// --- Table header, row height, cell padding ---
+.el-table {
+  .el-table__header-wrapper th,
+  .el-table__header th {
+    background-color: #F7F8FA !important;
+    color: #1D2129 !important;
+    font-weight: 500;
+  }
+
+  .el-table__row:hover > td {
+    background-color: #F7F8FA !important;
+  }
+}
+
+// --- Search form area ---
+// 搜索区域融入 app-container 白底，不再独立卡片
+.app-container > .el-form--inline,
+.app-container .el-form--inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 16px;
+  padding: 0;
+
+  .el-form-item {
+    margin-right: 0;
+    margin-bottom: 0;
+    display: flex;
+    align-items: center;
+
+    .el-form-item__label {
+      padding-right: 4px;
+      flex-shrink: 0;
+    }
+
+    .el-form-item__content {
+      flex-shrink: 0;
+    }
+  }
+}
+
+// --- Toolbar to table gap ---
+.app-container .mb8 {
+  margin-bottom: 16px;
+}
+
+// --- Table actions: action buttons row above table ---
+.table-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 16px;
+
+  > .el-button + .el-button {
+    margin-left: 0;
+  }
+
+  .el-button {
+    height: 30px !important;
+    padding: 0 12px !important;
+    font-size: 13px !important;
+  }
+
+  .table-actions-right {
+    margin-left: auto;
+  }
+}
+
+// --- Search action buttons slightly smaller ---
+.search-form .search-actions .el-form-item__content > .el-button:not(.expand-btn) {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+// --- Search form expand/collapse ---
+.search-form {
+  &:not(.is-expanded) {
+    .search-more {
+      display: none;
+    }
+  }
+
+  .expand-btn {
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: #F2F3F5;
+    }
+  }
+
+  .search-actions {
+    margin-left: auto;
+
+    .el-form-item__content {
+      flex-wrap: nowrap;
+      gap: 4px;
+
+      > .el-button + .el-button {
+        margin-left: 0;
+      }
+    }
+
+    .top-right-btn {
+      display: inline-flex;
+      align-items: center;
+    }
+  }
+}
+
+// --- Search label inside input prefix slot ---
+.search-label {
+  font-size: 13px;
+  color: #4E5969;
+  white-space: nowrap;
+  padding-right: 4px;
+  border-right: 1px solid #DCDFE6;
+  margin-right: 8px;
+  line-height: 1;
+  user-select: none;
+}
+
+// --- Data table card wrapper ---
+.app-container > .el-table,
+.app-container .el-table {
+  border-radius: 8px;
+  border: 1px solid #EBEEF5;
+
+  &::before,
+  &::after {
+    display: none;
+  }
+}
+
+// --- Table row fixed height, no wrap for non-fixed columns ---
+.el-table {
+  --el-table-text-color: #1D2129;
+
+  .el-table__row td {
+    height: 48px;
+    padding: 0;
+  }
+
+  .el-table__row td .cell {
+    line-height: 32px;
+    white-space: nowrap;
+    color: #1D2129 !important;
+    padding: 0 12px;
+  }
+
+  // 表头 cell 也统一
+  .el-table__header th .cell {
+    padding: 0 12px;
+  }
+
+  // 操作列不隐藏不折行
+  .el-table-fixed-column--right .cell {
+    overflow: visible;
+    text-overflow: unset;
+  }
+}
+
+// --- Operation column text links ---
+.el-table .small-padding .el-button--text,
+.el-table .small-padding .el-button.is-link,
+.el-table .el-button.is-link {
+  color: #3370FF;
+}
+
+// --- Pagination: margin-top 16px, right-aligned ---
+.app-container > .pagination-container,
+.app-container .pagination-container {
+  margin-top: 16px;
+  text-align: right;
+}
+
+.app-container > .el-pagination,
+.app-container .el-pagination {
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+
+// ============================================
+// Feishu-style: Form Page Overrides
+// ============================================
+
+// --- Dialog form padding & form-item spacing ---
+.el-dialog__body .el-form {
+  padding: 0 24px;
+
+  .el-form-item {
+    margin-bottom: 20px;
+  }
+
+  // --- Required asterisk color ---
+  .el-form-item.is-required .el-form-item__label::before {
+    color: #F53F3F;
+  }
+}
+
+// --- Input / Select / Date-picker unified style ---
+.el-input__wrapper,
+.el-select .el-input__wrapper,
+.el-date-editor .el-input__wrapper {
+  height: 36px;
+  border-radius: 6px;
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 1px #DCDFE6 inset;
+
+  &:focus-within,
+  &.is-focus {
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 1px #3370FF inset;
+  }
+}
+
+// --- Textarea ---
+.el-textarea__inner {
+  border-radius: 6px;
+  background-color: #F5F6F7;
+  min-height: 80px;
+
+  &:focus {
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 1px #3370FF inset;
+  }
+}
+
+// --- Dialog footer ---
+.el-dialog__footer {
+  padding-top: 24px;
+  text-align: right;
+
+  .el-button + .el-button {
+    margin-left: 12px;
+  }
+}
+
+// --- Multi-column form column spacing ---
+.el-dialog__body .el-row {
+  .el-col + .el-col {
+    padding-left: 24px;
+  }
+}
+
+// --- Dark mode overrides ---
+html.dark {
+  // 暗黑模式文字颜色层级
+  --el-text-color-primary: #E0E0E0;
+  --el-text-color-regular: #CFD3DC;
+  --el-text-color-secondary: #A3A6AD;
+  --el-text-color-placeholder: #6B6F76;
+  --el-text-color-disabled: #4E5159;
+  --el-table-text-color: #CFD3DC;
+  --el-table-header-text-color: #CFD3DC;
+
+  // main-container 暗黑背景
+  #app .main-container {
+    background-color: #141414;
+  }
+
+  // app-container 暗黑卡片背景
+  .app-container {
+    background: #1A1A1A;
+  }
+
+  // Search area dark bg (no separate bg needed, inherits from app-container)
+
+  // Table card dark bg (inherits from app-container)
+
+  // Table header dark bg
+  .el-table {
+    .el-table__header-wrapper th,
+    .el-table__header th {
+      background-color: #2A2A2A !important;
+      color: #CFD3DC !important;
+    }
+  }
+
+  // Table border dark mode
+  .app-container > .el-table,
+  .app-container .el-table {
+    border-color: #3A3A3A;
+  }
+
+  .el-table {
+    --el-table-border-color: #3A3A3A;
+
+    .el-table__row td .cell {
+      color: #CFD3DC !important;
+    }
+
+    .el-table__row:hover > td {
+      background-color: #252525 !important;
+    }
+  }
+
+  // Form input dark bg
+  .el-input__wrapper,
+  .el-select .el-input__wrapper,
+  .el-date-editor .el-input__wrapper {
+    background-color: #1A1A1A;
+    box-shadow: 0 0 0 1px #3A3A3A inset;
+
+    &:focus-within,
+    &.is-focus {
+      background-color: #1A1A1A;
+      box-shadow: 0 0 0 1px #3370FF inset;
+    }
+  }
+
+  .el-textarea__inner {
+    background-color: #2A2A2A;
+
+    &:focus {
+      background-color: #1A1A1A;
+    }
+  }
+
+  // Tree component dark mode
+  .el-tree-node__content:hover {
+    background-color: #2A2A2A;
+  }
+
+  .el-tree-node.is-current > .el-tree-node__content {
+    background-color: rgba(51, 112, 255, 0.2);
+  }
+
+  // Dialog dark mode
+  .el-dialog {
+    background-color: #242424;
+
+    .el-dialog__header .el-dialog__title {
+      color: #E0E0E0;
+    }
+  }
+
+  // Message dark mode
+  .el-message {
+    background-color: #242424;
+    border-color: #3A3A3A;
+  }
+
+  // Pagination dark mode
+  .el-pagination {
+    .el-pager li {
+      color: #A3A6AD;
+      background-color: transparent;
+
+      &.is-active {
+        color: #FFFFFF;
+        background-color: #3370FF;
+      }
+
+      &:hover:not(.is-active) {
+        color: #3370FF;
+        background-color: rgba(51, 112, 255, 0.15);
+      }
+    }
+
+    .btn-prev,
+    .btn-next {
+      color: #A3A6AD;
+    }
+  }
+
+  // Card dark mode
+  .el-card {
+    background-color: #242424;
+    border-color: #3A3A3A;
+  }
+
+  // Dropdown menu dark mode
+  .el-dropdown-menu {
+    background-color: #242424;
+    border-color: #3A3A3A;
+  }
+
+  // Form label dark mode
+  .el-form-item__label {
+    color: #A3A6AD;
+  }
+
+  // Search label dark mode
+  .search-label {
+    color: #A3A6AD;
+    border-right-color: #3A3A3A;
+  }
+
+  // Expand button dark hover
+  .expand-btn:hover {
+    background-color: #2A2A2A;
+  }
+
+  // Dialog form dark mode
+  .el-dialog__body .el-form {
+    .el-form-item.is-required .el-form-item__label::before {
+      color: #F53F3F;
+    }
+  }
+
+  // info 按钮暗黑模式
+  .el-button--info {
+    --el-button-bg-color: #2A2A2A;
+    --el-button-border-color: #3A3A3A;
+    --el-button-text-color: #CFD3DC;
+    --el-button-hover-bg-color: #3A3A3A;
+    --el-button-hover-border-color: #4A4A4A;
+    --el-button-hover-text-color: #E0E0E0;
+  }
+}

@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yx.form.mapper.FormDataMapper">
+
+    <resultMap id="FormDataResult" type="com.yx.form.domain.FormData">
+        <id     property="id"                   column="id"                    />
+        <result property="processInstanceId"    column="process_instance_id"   />
+        <result property="processDefinitionKey" column="process_definition_key"/>
+        <result property="formDefinitionId"     column="form_definition_id"    />
+        <result property="submitUser"           column="submit_user"           />
+        <result property="submitTime"           column="submit_time"           />
+        <result property="formDataJson"         column="form_data_json"        />
+        <result property="comment"              column="comment"               />
+        <result property="action"               column="action"                />
+        <result property="status"               column="status"                />
+        <result property="approvalStatus"        column="approval_status"       />
+        <result property="currentAssignee"      column="current_assignee"      />
+        <result property="currentTaskId"        column="current_task_id"       />
+        <result property="currentTaskName"      column="current_task_name"     />
+        <result property="deptId"               column="dept_id"               />
+        <result property="deptName"             column="dept_name"             />
+        <result property="createBy"             column="create_by"             />
+        <result property="updateBy"             column="update_by"             />
+        <result property="updateTime"           column="update_time"           />
+        <result property="createTime"           column="create_time"           />
+    </resultMap>
+
+    <sql id="selectFormDataVo">
+        select id, process_instance_id, process_definition_key,
+               form_definition_id, submit_user, submit_time,
+               form_data_json, comment, action, status, approval_status,
+               current_assignee, current_task_id, current_task_name,
+               dept_id, dept_name, create_by, update_by, update_time, create_time
+        from form_data
+    </sql>
+
+    <insert id="insert" parameterType="com.yx.form.domain.FormData">
+        insert into form_data (
+            id, process_instance_id, process_definition_key,
+            form_definition_id, submit_user, submit_time,
+            form_data_json, comment, action, status, approval_status,
+            current_assignee, current_task_id, current_task_name,
+            dept_id, dept_name, create_by, create_time
+        ) values (
+            #{id}, #{processInstanceId}, #{processDefinitionKey},
+            #{formDefinitionId}, #{submitUser}, #{submitTime},
+            #{formDataJson}, #{comment}, #{action}, #{status}, #{approvalStatus},
+            #{currentAssignee}, #{currentTaskId}, #{currentTaskName},
+            #{deptId}, #{deptName}, #{createBy}, #{createTime}
+        )
+    </insert>
+
+    <update id="updateFormData" parameterType="com.yx.form.domain.FormData">
+        update form_data
+        set form_data_json    = #{formDataJson},
+            comment           = #{comment},
+            action            = #{action},
+            update_by         = #{updateBy},
+            update_time       = #{updateTime}
+        where process_instance_id = #{processInstanceId}
+          and status = 'valid'
+    </update>
+
+    <update id="updateCurrentTask">
+        update form_data
+        set current_assignee   = #{currentAssignee},
+            current_task_id    = #{currentTaskId},
+            current_task_name  = #{currentTaskName},
+            update_time        = now()
+        where process_instance_id = #{processInstanceId}
+          and status = 'valid'
+    </update>
+
+    <select id="selectById" parameterType="Long" resultMap="FormDataResult">
+        <include refid="selectFormDataVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectByProcessInstanceId" parameterType="String" resultMap="FormDataResult">
+        <include refid="selectFormDataVo"/>
+        where process_instance_id = #{processInstanceId} and status = 'valid'
+        order by submit_time asc
+    </select>
+
+    <select id="selectOneByProcessInstanceId" parameterType="String" resultMap="FormDataResult">
+        <include refid="selectFormDataVo"/>
+        where process_instance_id = #{processInstanceId} and status = 'valid'
+        limit 1
+    </select>
+
+    <update id="updateStatus">
+        update form_data
+        set status = #{status}
+        where id = #{id}
+    </update>
+
+    <update id="updateStatusByProcessInstanceId">
+        update form_data
+        set status = #{status}
+        where process_instance_id = #{processInstanceId}
+    </update>
+
+    <delete id="deleteById" parameterType="Long">
+        delete from form_data where id = #{id}
+    </delete>
+
+    <delete id="deleteByProcessInstanceId" parameterType="String">
+        delete from form_data where process_instance_id = #{processInstanceId}
+    </delete>
+
+    <select id="selectByFormDefinitionId" parameterType="Long" resultMap="FormDataResult">
+        <include refid="selectFormDataVo"/>
+        where form_definition_id = #{formDefinitionId} and status = 'valid'
+        order by submit_time asc
+    </select>
+
+    <update id="updateApprovalStatusByProcessInstanceId">
+        update form_data
+        set approval_status = #{approvalStatus}
+        where process_instance_id = #{processInstanceId}
+    </update>
+
+    <select id="selectGroupStatsByApprovalStatus" resultType="java.util.HashMap">
+        select process_definition_key as processDefinitionKey,
+               count(*) as count
+        from form_data
+        where submit_user = #{submitUser}
+          and approval_status = #{approvalStatus}
+          and status = 'valid'
+        group by process_definition_key
+        having count(*) > 0
+    </select>
+
+    <select id="countByProcessDefinitionKey" resultType="int">
+        SELECT COUNT(*) FROM form_data WHERE process_definition_key = #{processDefinitionKey}
+    </select>
+
+    <delete id="deleteByProcessDefinitionKey">
+        DELETE FROM form_data WHERE process_definition_key = #{processDefinitionKey}
+    </delete>
+
+    <select id="selectBySubmitUserAndApprovalStatus" resultMap="FormDataResult">
+        <include refid="selectFormDataVo"/>
+        where submit_user = #{submitUser}
+          and approval_status = #{approvalStatus}
+          and status = 'valid'
+          <if test="processDefinitionKey != null and processDefinitionKey != ''">
+              and process_definition_key = #{processDefinitionKey}
+          </if>
+        order by create_time desc
+        limit #{offset}, #{limit}
+    </select>
+
+    <select id="countBySubmitUserAndApprovalStatus" resultType="int">
+        select count(*)
+        from form_data
+        where submit_user = #{submitUser}
+          and approval_status = #{approvalStatus}
+          and status = 'valid'
+          <if test="processDefinitionKey != null and processDefinitionKey != ''">
+              and process_definition_key = #{processDefinitionKey}
+          </if>
+    </select>
+
+    <delete id="deleteByIdAndSubmitUser">
+        delete from form_data
+        where id = #{id} and submit_user = #{submitUser}
+    </delete>
+
+</mapper>

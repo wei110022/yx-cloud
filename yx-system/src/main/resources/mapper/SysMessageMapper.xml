@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yx.system.message.mapper.SysMessageMapper">
+
+    <resultMap type="com.yx.system.message.domain.SysMessage" id="SysMessageResult">
+        <id     property="id"                column="id"                  />
+        <result property="msgType"           column="msg_type"            />
+        <result property="title"             column="title"               />
+        <result property="content"           column="content"             />
+        <result property="senderId"          column="sender_id"           />
+        <result property="senderName"        column="sender_name"         />
+        <result property="receiverId"        column="receiver_id"         />
+        <result property="processInstanceId" column="process_instance_id" />
+        <result property="processName"       column="process_name"        />
+        <result property="taskId"            column="task_id"             />
+        <result property="isRead"            column="is_read"             />
+        <result property="createTime"        column="create_time"         />
+        <result property="updateTime"        column="update_time"         />
+    </resultMap>
+
+    <sql id="selectMessageVo">
+        select id, msg_type, title, content, sender_id, sender_name, receiver_id,
+               process_instance_id, process_name, task_id, is_read, create_time, update_time
+        from sys_message
+    </sql>
+
+    <insert id="insertMessage" parameterType="com.yx.system.message.domain.SysMessage" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_message (
+            msg_type,
+            title,
+            content,
+            sender_id,
+            sender_name,
+            receiver_id,
+            process_instance_id,
+            process_name,
+            task_id,
+            is_read,
+            create_time,
+            update_time
+        ) values (
+            #{msgType},
+            #{title},
+            #{content},
+            #{senderId},
+            #{senderName},
+            #{receiverId},
+            #{processInstanceId},
+            #{processName},
+            #{taskId},
+            0,
+            NOW(),
+            NOW()
+        )
+    </insert>
+
+    <insert id="batchInsertMessage" parameterType="java.util.List">
+        insert into sys_message (
+            msg_type,
+            title,
+            content,
+            sender_id,
+            sender_name,
+            receiver_id,
+            process_instance_id,
+            process_name,
+            task_id,
+            is_read,
+            create_time,
+            update_time
+        ) values
+        <foreach item="item" collection="list" separator=",">
+            (
+                #{item.msgType},
+                #{item.title},
+                #{item.content},
+                #{item.senderId},
+                #{item.senderName},
+                #{item.receiverId},
+                #{item.processInstanceId},
+                #{item.processName},
+                #{item.taskId},
+                0,
+                NOW(),
+                NOW()
+            )
+        </foreach>
+    </insert>
+
+    <select id="selectMessageList" parameterType="com.yx.system.message.domain.SysMessage" resultMap="SysMessageResult">
+        <include refid="selectMessageVo"/>
+        <where>
+            AND receiver_id = #{receiverId}
+            <if test="msgType != null and msgType != ''">
+                AND msg_type = #{msgType}
+            </if>
+            <if test="isRead != null">
+                AND is_read = #{isRead}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="countUnread" parameterType="java.lang.Long" resultType="int">
+        select count(*) from sys_message
+        where receiver_id = #{receiverId} and is_read = 0
+    </select>
+
+    <update id="markRead">
+        update sys_message
+        set is_read = 1, update_time = NOW()
+        where id = #{id} and receiver_id = #{receiverId}
+    </update>
+
+    <update id="markAllRead">
+        update sys_message
+        set is_read = 1, update_time = NOW()
+        where receiver_id = #{receiverId} and is_read = 0
+    </update>
+
+    <delete id="deleteByIds">
+        delete from sys_message
+        where receiver_id = #{receiverId} and id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

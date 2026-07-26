@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yx.document.mapper.DocDocumentMapper">
+
+    <resultMap type="com.yx.document.domain.DocDocument" id="DocDocumentResult">
+        <id     property="id"           column="id" />
+        <result property="title"        column="title" />
+        <result property="docType"      column="doc_type" />
+        <result property="folderId"     column="folder_id" />
+        <result property="contentKey"   column="content_key" />
+        <result property="fileSize"     column="file_size" />
+        <result property="creatorId"    column="creator_id" />
+        <result property="creatorName"  column="creator_name" />
+        <result property="updaterId"    column="updater_id" />
+        <result property="updaterName"  column="updater_name" />
+        <result property="isStar"       column="is_star" />
+        <result property="isDeleted"    column="is_deleted" />
+        <result property="tenantId"     column="tenant_id" />
+        <result property="createTime"   column="create_time" />
+        <result property="updateTime"   column="update_time" />
+    </resultMap>
+
+    <sql id="selectDocumentVo">
+        select id, title, doc_type, folder_id, content_key, file_size,
+               creator_id, creator_name, updater_id, updater_name,
+               is_star, is_deleted, tenant_id, create_time, update_time
+        from doc_document
+    </sql>
+
+    <select id="selectDocumentById" parameterType="Long" resultMap="DocDocumentResult">
+        <include refid="selectDocumentVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectDocumentList" parameterType="com.yx.document.domain.DocDocument" resultMap="DocDocumentResult">
+        <include refid="selectDocumentVo"/>
+        <where>
+            is_deleted = 0
+            <if test="title != null and title != ''">
+                and title like concat('%', #{title}, '%')
+            </if>
+            <if test="docType != null">
+                and doc_type = #{docType}
+            </if>
+            <if test="folderId != null">
+                and folder_id = #{folderId}
+            </if>
+            <if test="creatorId != null">
+                and creator_id = #{creatorId}
+            </if>
+            <if test="tenantId != null">
+                and tenant_id = #{tenantId}
+            </if>
+        </where>
+        order by update_time desc
+    </select>
+
+    <select id="selectRecentByUserId" resultMap="DocDocumentResult">
+        <include refid="selectDocumentVo"/>
+        where is_deleted = 0 and (creator_id = #{userId} or id in (
+            select document_id from doc_share where user_id = #{userId}
+        ))
+        order by update_time desc
+        limit #{limit}
+    </select>
+
+    <select id="selectStarredByUserId" parameterType="Long" resultMap="DocDocumentResult">
+        <include refid="selectDocumentVo"/>
+        where is_deleted = 0 and is_star = 1 and creator_id = #{userId}
+        order by update_time desc
+    </select>
+
+    <insert id="insertDocument" parameterType="com.yx.document.domain.DocDocument" useGeneratedKeys="true" keyProperty="id">
+        insert into doc_document (
+            title, doc_type, folder_id, content_key, file_size,
+            creator_id, creator_name, updater_id, updater_name,
+            is_star, is_deleted, tenant_id, create_time, update_time
+        ) values (
+            #{title}, #{docType}, #{folderId}, #{contentKey}, #{fileSize},
+            #{creatorId}, #{creatorName}, #{updaterId}, #{updaterName},
+            0, 0, #{tenantId}, #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <update id="updateDocument" parameterType="com.yx.document.domain.DocDocument">
+        update doc_document
+        <set>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="docType != null">doc_type = #{docType},</if>
+            <if test="folderId != null">folder_id = #{folderId},</if>
+            <if test="contentKey != null">content_key = #{contentKey},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="updaterId != null">updater_id = #{updaterId},</if>
+            <if test="updaterName != null">updater_name = #{updaterName},</if>
+            <if test="isStar != null">is_star = #{isStar},</if>
+            update_time = now()
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="deleteDocumentById" parameterType="Long">
+        update doc_document set is_deleted = 1, update_time = now() where id = #{id}
+    </update>
+
+    <update id="deleteDocumentByIds" parameterType="Long">
+        update doc_document set is_deleted = 1, update_time = now()
+        where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <select id="selectDeletedByUserId" parameterType="Long" resultMap="DocDocumentResult">
+        <include refid="selectDocumentVo"/>
+        where is_deleted = 1 and creator_id = #{userId}
+        order by update_time desc
+    </select>
+
+    <select id="selectSharedToUser" parameterType="Long" resultMap="DocDocumentResult">
+        <include refid="selectDocumentVo"/>
+        where is_deleted = 0 and id in (
+            select document_id from doc_share where user_id = #{userId}
+        )
+        order by update_time desc
+    </select>
+
+    <select id="countByFolderId" parameterType="Long" resultType="int">
+        select count(*) from doc_document where folder_id = #{folderId} and is_deleted = 0
+    </select>
+
+</mapper>

@@ -1,0 +1,81 @@
+import defaultSettings from '@/settings'
+import { useDark, useToggle } from '@vueuse/core'
+import { useDynamicTitle } from '@/utils/dynamicTitle'
+
+const isDark = useDark()
+const toggleDark = useToggle(isDark)
+
+const { sideTheme, showSettings, navType, tagsView, tagsIcon, fixedHeader, sidebarLogo, dynamicTitle, footerVisible, footerContent } = defaultSettings
+
+const storageSetting = JSON.parse(localStorage.getItem('layout-setting') || '{}') || {} 
+
+interface SettingsState {
+  title: string
+  theme: string
+  sideTheme: string
+  showSettings: boolean
+  navType: number
+  tagsView: boolean
+  tagsIcon: boolean
+  fixedHeader: boolean
+  sidebarLogo: boolean
+  dynamicTitle: boolean
+  footerVisible: boolean
+  footerContent: string
+  isDark: boolean
+}
+
+const useSettingsStore = defineStore(
+  'settings',
+  {
+    state: (): SettingsState => ({
+      title: '',
+      theme: storageSetting.theme || '#3370FF',
+      sideTheme: storageSetting.sideTheme || sideTheme,
+      showSettings: showSettings,
+      navType: storageSetting.navType === undefined ? navType : storageSetting.navType,
+      tagsView: storageSetting.tagsView === undefined ? tagsView : storageSetting.tagsView,
+      tagsIcon: storageSetting.tagsIcon === undefined ? tagsIcon : storageSetting.tagsIcon,
+      fixedHeader: storageSetting.fixedHeader === undefined ? fixedHeader : storageSetting.fixedHeader,
+      sidebarLogo: storageSetting.sidebarLogo === undefined ? sidebarLogo : storageSetting.sidebarLogo,
+      dynamicTitle: storageSetting.dynamicTitle === undefined ? dynamicTitle : storageSetting.dynamicTitle,
+      footerVisible: storageSetting.footerVisible === undefined ? footerVisible : storageSetting.footerVisible,
+      footerContent: footerContent,
+      isDark: isDark.value
+    }),
+    actions: {
+      // 修改布局设置
+      changeSetting(data: { key: string; value: any }) {
+        const { key, value } = data
+        if (this.hasOwnProperty(key)) {
+          (this as any)[key] = value
+        }
+      },
+      // 设置网页标题
+      setTitle(title: string) {
+        this.title = title
+        useDynamicTitle()
+      },
+      // 切换暗黑模式
+      toggleTheme() {
+        this.isDark = !this.isDark
+        toggleDark()
+        // 应用主题到 HTML 标签
+        if (this.isDark) {
+          document.documentElement.classList.add('dark')
+        } else {
+          document.documentElement.classList.remove('dark')
+        }
+      },
+      // 初始化主题
+      initTheme() {
+        if (this.isDark) {
+          document.documentElement.classList.add('dark')
+        } else {
+          document.documentElement.classList.remove('dark')
+        }
+      }
+    }
+  })
+
+export default useSettingsStore

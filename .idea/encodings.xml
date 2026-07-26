@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="Encoding">
+    <file url="file://$PROJECT_DIR$/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/yx-auth/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/yx-auth/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/yx-common/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/yx-common/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/yx-document/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/yx-document/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/yx-flowable-design/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/yx-flowable-design/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/yx-flowable-engine/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/yx-flowable-engine/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/yx-form-engine/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/yx-form-engine/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/yx-gateway/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/yx-gateway/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/yx-im/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/yx-im/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/yx-system/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/yx-system/src/main/resources" charset="UTF-8" />
+  </component>
+</project>

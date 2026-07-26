@@ -1,0 +1,10 @@
+/yx-auth/target/
+/yx-common/target/
+/yx-document/target/
+/yx-flowable-design/target/
+/yx-flowable-engine/target/
+/yx-form-engine/target/
+/yx-gateway/target/
+/yx-im/target/
+/yx-system/target/
+/yx-cloud-ui/dist/

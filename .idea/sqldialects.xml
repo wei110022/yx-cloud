@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="SqlDialectMappings">
+    <file url="file://$PROJECT_DIR$/sql/multi-tenant.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/sql/nacos.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/sql/qrtz.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/sql/yx-cloud.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/sql/yx-flowable.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/sql/yx-seata.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/sql/yx_document.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/sql/yx_form.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/sql/yx_im.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/sql/yx_im_moment.sql" dialect="GenericSQL" />
+  </component>
+</project>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yx.flowable.mapper.FlowableCcMapper">
+
+    <resultMap id="FlowableCcResult" type="com.yx.flowable.domain.approval.FlowableCc">
+        <id     property="id"                    column="id"/>
+        <result property="processInstanceId"     column="process_instance_id"/>
+        <result property="processDefinitionKey"  column="process_definition_key"/>
+        <result property="processName"           column="process_name"/>
+        <result property="taskId"                column="task_id"/>
+        <result property="taskName"              column="task_name"/>
+        <result property="userId"                column="user_id"/>
+        <result property="senderId"              column="sender_id"/>
+        <result property="initiatorId"           column="initiator_id"/>
+        <result property="title"                 column="title"/>
+        <result property="isRead"                column="is_read"/>
+        <result property="readTime"              column="read_time"/>
+        <result property="createTime"            column="create_time"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO yx_flowable_cc (process_instance_id, process_definition_key, process_name,
+                                     task_id, task_name, user_id, sender_id, initiator_id,
+                                     title, is_read, create_time)
+        VALUES (#{processInstanceId}, #{processDefinitionKey}, #{processName},
+                #{taskId}, #{taskName}, #{userId}, #{senderId}, #{initiatorId},
+                #{title}, 0, NOW())
+    </insert>
+
+    <insert id="batchInsert">
+        INSERT INTO yx_flowable_cc (process_instance_id, process_definition_key, process_name,
+                                     task_id, task_name, user_id, sender_id, initiator_id,
+                                     title, is_read, create_time)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.processInstanceId}, #{item.processDefinitionKey}, #{item.processName},
+             #{item.taskId}, #{item.taskName}, #{item.userId}, #{item.senderId}, #{item.initiatorId},
+             #{item.title}, 0, NOW())
+        </foreach>
+    </insert>
+
+    <select id="selectByUserId" resultMap="FlowableCcResult">
+        SELECT cc.*
+        FROM yx_flowable_cc cc
+        WHERE cc.user_id = #{userId}
+        <if test="processDefinitionKey != null and processDefinitionKey != ''">
+            AND cc.process_definition_key = #{processDefinitionKey}
+        </if>
+        ORDER BY cc.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countByUserId" resultType="long">
+        SELECT COUNT(*)
+        FROM yx_flowable_cc cc
+        WHERE cc.user_id = #{userId}
+        <if test="processDefinitionKey != null and processDefinitionKey != ''">
+            AND cc.process_definition_key = #{processDefinitionKey}
+        </if>
+    </select>
+
+    <update id="markAsRead">
+        UPDATE yx_flowable_cc
+        SET is_read = 1, read_time = NOW()
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <update id="markAsReadByProcessInstanceId">
+        UPDATE yx_flowable_cc
+        SET is_read = 1, read_time = NOW()
+        WHERE process_instance_id = #{processInstanceId}
+          AND user_id = #{userId}
+          AND is_read = 0
+    </update>
+
+</mapper>

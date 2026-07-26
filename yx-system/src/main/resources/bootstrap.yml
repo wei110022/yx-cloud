@@ -1,0 +1,35 @@
+# Tomcat
+server:
+  port: 9201
+
+seata:
+  enabled: false
+
+# Spring
+spring: 
+  application:
+    # 应用名称
+    name: yx-system
+  profiles:
+    # 环境配置
+    active: dev
+  cloud:
+    nacos:
+      discovery:
+        # 服务注册地址
+        server-addr: localhost:8848
+        username: nacos
+        password: nacos
+        namespace: public
+      config:
+        # 配置中心地址
+        server-addr: localhost:8848
+        username: nacos
+        password: nacos
+        namespace: public
+  config:
+    # 配置文件格式
+    file-extension: yml
+    import:
+      - optional:nacos:application-${spring.profiles.active}.${spring.config.file-extension}
+      - optional:nacos:${spring.application.name}-${spring.profiles.active}.${spring.config.file-extension}

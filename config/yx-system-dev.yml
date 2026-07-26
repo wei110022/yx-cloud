@@ -1,0 +1,139 @@
+# spring配置
+spring:
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+  datasource:
+    druid:
+      stat-view-servlet:
+        enabled: true
+        loginUsername: yx
+        loginPassword: 123456
+    dynamic:
+      druid:
+        initial-size: 5
+        min-idle: 5
+        maxActive: 20
+        maxWait: 60000
+        connectTimeout: 30000
+        socketTimeout: 60000
+        timeBetweenEvictionRunsMillis: 60000
+        minEvictableIdleTimeMillis: 300000
+        validationQuery: SELECT 1 FROM DUAL
+        testWhileIdle: true
+        testOnBorrow: false
+        testOnReturn: false
+        poolPreparedStatements: true
+        maxPoolPreparedStatementPerConnectionSize: 20
+        filters: stat,slf4j
+        connectionProperties: druid.stat.mergeSql\=true;druid.stat.slowSqlMillis\=5000
+      datasource:
+          # 主库数据源
+          master:
+            driver-class-name: com.mysql.cj.jdbc.Driver
+            url: jdbc:mysql://localhost:3306/yx-cloud?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+            username: root
+            password: password
+          # 从库数据源
+          # slave:
+            # username:
+            # password:
+            # url:
+            # driver-class-name:
+  security:
+    user:
+      name: yx
+      password: 123456
+  boot:
+    admin:
+      ui:
+        title: Yx服务状态监控
+
+# mybatis配置
+mybatis:
+    # 搜索指定包别名
+    typeAliasesPackage: com.yx.system.domain,com.yx.common.api.domain
+    # 配置mapper的扫描，找到所有的mapper.xml映射文件
+    mapperLocations: classpath:mapper/**/*.xml
+
+# springdoc配置
+springdoc:
+  gatewayUrl: http://localhost:8080/${spring.application.name}
+  api-docs:
+    # 是否开启接口文档
+    enabled: true
+  info:
+    # 标题
+    title: '系统管理接口文档'
+    # 描述
+    description: '系统管理综合接口（含系统、代码生成、定时任务、文件服务）'
+    # 作者信息
+    contact:
+      name: Yx
+      url: localhost
+
+# 代码生成
+gen:
+  # 作者
+  author: yx
+  # 默认生成包路径 system 需改成自己的模块名称 如 system monitor tool
+  packageName: com.yx.system
+  # 自动去除表前缀，默认是false
+  autoRemovePre: false
+  # 表前缀（生成类名不会包含表前缀，多个用逗号分隔）
+  tablePrefix: sys_
+  # 是否允许生成文件覆盖到本地（自定义路径），默认不允许
+  allowOverwrite: false
+
+# 本地文件上传
+file:
+    domain: http://127.0.0.1:9201
+    path: D:/yx/uploadPath
+    prefix: /statics
+
+# FastDFS配置
+fdfs:
+  domain: http://127.0.0.1
+  soTimeout: 3000
+  connectTimeout: 2000
+  trackerList: 127.0.0.1:22122
+
+# Minio配置
+minio:
+  url: http://localhost.130:9000
+  accessKey: admin
+  secretKey: password
+  bucketName: yx
+
+  # 防盗链配置
+referer:
+  # 防盗链开关
+  enabled: false
+  # 允许的域名列表
+  allowed-domains: localhost,127.0.0.1
+
+# 多租户配置
+yx:
+  tenant:
+    enable: true
+    # 不隔离的公共表（平台级共享）
+    ignore-tables:
+      - sys_tenant
+      - sys_menu
+      - sys_dict_type
+      - sys_dict_data
+      - gen_table
+      - gen_table_column
+    # 需要隔离的业务表白名单（只改写这些表的 SQL）
+    tenant-tables:
+      - sys_user
+      - sys_role
+      - sys_dept
+      - sys_post
+      - sys_config
+      - sys_notice
+      - sys_message
+      - sys_oper_log
+      - sys_logininfor

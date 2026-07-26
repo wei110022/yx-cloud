@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yx.flowable.design.mapper.ProcessModelExtMapper">
+
+    <resultMap id="ModelExtResult" type="com.yx.flowable.design.domain.ProcessModelExt">
+        <id property="id" column="id"/>
+        <result property="modelId" column="model_id"/>
+        <result property="processDefinitionKey" column="process_definition_key"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="createBy" column="create_by"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <insert id="insertOrUpdate" parameterType="com.yx.flowable.design.domain.ProcessModelExt">
+        INSERT INTO process_model_ext (model_id, process_definition_key, category_id, create_by, dept_id)
+        VALUES (#{modelId}, #{processDefinitionKey}, #{categoryId}, #{createBy}, #{deptId})
+        ON DUPLICATE KEY UPDATE
+            process_definition_key = VALUES(process_definition_key),
+            category_id = VALUES(category_id)
+    </insert>
+
+    <select id="selectByModelId" resultMap="ModelExtResult">
+        SELECT * FROM process_model_ext WHERE model_id = #{modelId}
+    </select>
+
+    <select id="selectByProcessDefinitionKey" resultMap="ModelExtResult">
+        SELECT * FROM process_model_ext WHERE process_definition_key = #{processDefinitionKey}
+    </select>
+
+    <delete id="deleteByModelId">
+        DELETE FROM process_model_ext WHERE model_id = #{modelId}
+    </delete>
+
+    <select id="selectByCategoryId" resultMap="ModelExtResult">
+        SELECT * FROM process_model_ext WHERE category_id = #{categoryId}
+    </select>
+
+    <select id="selectAllWithCategoryName" resultType="com.yx.flowable.design.domain.ProcessModelExt">
+        SELECT e.id, e.model_id AS modelId, e.process_definition_key AS processDefinitionKey,
+               e.category_id AS categoryId, e.create_by AS createBy, e.dept_id AS deptId,
+               e.create_time AS createTime, e.update_time AS updateTime,
+               c.category_name AS categoryName
+        FROM process_model_ext e
+        LEFT JOIN process_category c ON e.category_id = c.id
+    </select>
+
+</mapper>

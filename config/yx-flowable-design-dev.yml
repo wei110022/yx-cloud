@@ -1,0 +1,60 @@
+# spring配置
+spring:
+  datasource:
+    druid:
+      stat-view-servlet:
+        enabled: true
+        loginUsername: yx
+        loginPassword: 123456
+    dynamic:
+      druid:
+        initial-size: 5
+        min-idle: 5
+        maxActive: 20
+        maxWait: 60000
+        connectTimeout: 30000
+        socketTimeout: 60000
+        timeBetweenEvictionRunsMillis: 60000
+        minEvictableIdleTimeMillis: 300000
+        validationQuery: SELECT 1 FROM DUAL
+        testWhileIdle: true
+        testOnBorrow: false
+        testOnReturn: false
+        poolPreparedStatements: true
+        maxPoolPreparedStatementPerConnectionSize: 20
+        filters: stat,slf4j
+        connectionProperties: druid.stat.mergeSql\=true;druid.stat.slowSqlMillis\=5000
+      datasource:
+        # 主库数据源（与 yx-flowable-engine 共享同一数据库）
+        master:
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          url: jdbc:mysql://localhost:3306/yx-flowable?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+          username: root
+          password: password
+
+# Flowable 配置
+flowable:
+  database-schema-update: true
+  async-executor-activate: false
+  idm:
+    enabled: false
+  common:
+    app:
+      idm-url: http://localhost:9204
+      idm-admin:
+        user: admin
+        password: admin
+
+# MyBatis 配置
+mybatis:
+  # 搜索指定包别名
+  typeAliasesPackage: com.yx.flowable.design.domain
+  # 配置 mapper 的扫描，找到所有的 mapper.xml 映射文件
+  mapperLocations: classpath:mapper/*.xml
+
+# 暴露监控端点
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'

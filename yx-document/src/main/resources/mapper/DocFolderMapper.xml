@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yx.document.mapper.DocFolderMapper">
+
+    <resultMap type="com.yx.document.domain.DocFolder" id="DocFolderResult">
+        <id     property="id"           column="id" />
+        <result property="name"         column="name" />
+        <result property="parentId"     column="parent_id" />
+        <result property="sortOrder"    column="sort_order" />
+        <result property="creatorId"    column="creator_id" />
+        <result property="creatorName"  column="creator_name" />
+        <result property="scope"        column="scope" />
+        <result property="deptId"       column="dept_id" />
+        <result property="isDeleted"    column="is_deleted" />
+        <result property="tenantId"     column="tenant_id" />
+        <result property="createTime"   column="create_time" />
+    </resultMap>
+
+    <sql id="selectFolderVo">
+        select id, name, parent_id, sort_order, creator_id, creator_name,
+               scope, dept_id, is_deleted, tenant_id, create_time
+        from doc_folder
+    </sql>
+
+    <select id="selectFolderById" parameterType="Long" resultMap="DocFolderResult">
+        <include refid="selectFolderVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectFolderList" parameterType="com.yx.document.domain.DocFolder" resultMap="DocFolderResult">
+        <include refid="selectFolderVo"/>
+        <where>
+            is_deleted = 0
+            <if test="parentId != null">
+                and parent_id = #{parentId}
+            </if>
+            <if test="name != null and name != ''">
+                and name like concat('%', #{name}, '%')
+            </if>
+            <if test="tenantId != null">
+                and tenant_id = #{tenantId}
+            </if>
+        </where>
+        order by sort_order asc, create_time asc
+    </select>
+
+    <select id="selectAllFolders" resultMap="DocFolderResult">
+        <include refid="selectFolderVo"/>
+        where is_deleted = 0
+        and (
+            scope = 'public'
+            <if test="userId != null">
+                or (scope = 'personal' and creator_id = #{userId})
+            </if>
+            <if test="deptId != null">
+                or (scope = 'dept' and dept_id = #{deptId})
+            </if>
+        )
+        order by sort_order asc, create_time asc
+    </select>
+
+    <insert id="insertFolder" parameterType="com.yx.document.domain.DocFolder" useGeneratedKeys="true" keyProperty="id">
+        insert into doc_folder (
+            name, parent_id, sort_order, creator_id, creator_name,
+            scope, dept_id, is_deleted, tenant_id, create_time
+        ) values (
+            #{name}, #{parentId}, #{sortOrder}, #{creatorId}, #{creatorName},
+            #{scope}, #{deptId}, 0, #{tenantId}, #{createTime}
+        )
+    </insert>
+
+    <update id="updateFolder" parameterType="com.yx.document.domain.DocFolder">
+        update doc_folder
+        <set>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="deleteFolderById" parameterType="Long">
+        update doc_folder set is_deleted = 1 where id = #{id}
+    </update>
+
+    <select id="countChildFolders" parameterType="Long" resultType="int">
+        select count(*) from doc_folder where parent_id = #{parentId} and is_deleted = 0
+    </select>
+
+</mapper>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yx.flowable.mapper.NodeConfigMapper">
+
+    <resultMap id="NodeConfigResult" type="com.yx.flowable.domain.nodeconfig.NodeConfig">
+        <id property="id" column="id"/>
+        <result property="processDefinitionKey" column="process_definition_key"/>
+        <result property="nodeId" column="node_id"/>
+        <result property="nodeName" column="node_name"/>
+        <result property="nodeType" column="node_type"/>
+        <result property="formDefinitionId" column="form_definition_id"/>
+        <result property="fieldPermissions" column="field_permissions"/>
+        <result property="buttonConfig" column="button_config"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <insert id="insertOrUpdate" parameterType="com.yx.flowable.domain.nodeconfig.NodeConfig">
+        INSERT INTO node_config (process_definition_key, node_id, node_name, node_type,
+            form_definition_id, field_permissions, button_config)
+        VALUES (#{processDefinitionKey}, #{nodeId}, #{nodeName}, #{nodeType},
+            #{formDefinitionId}, #{fieldPermissions}, #{buttonConfig})
+        ON DUPLICATE KEY UPDATE
+            node_name = VALUES(node_name),
+            node_type = VALUES(node_type),
+            form_definition_id = VALUES(form_definition_id),
+            field_permissions = VALUES(field_permissions),
+            button_config = VALUES(button_config)
+    </insert>
+
+    <select id="selectByProcessAndNode" resultMap="NodeConfigResult">
+        SELECT * FROM node_config
+        WHERE process_definition_key = #{processDefinitionKey} AND node_id = #{nodeId}
+    </select>
+
+    <select id="selectByProcess" resultMap="NodeConfigResult">
+        SELECT * FROM node_config
+        WHERE process_definition_key = #{processDefinitionKey}
+        ORDER BY id
+    </select>
+
+    <delete id="deleteByProcess">
+        DELETE FROM node_config WHERE process_definition_key = #{processDefinitionKey}
+    </delete>
+
+    <delete id="deleteByProcessAndNode">
+        DELETE FROM node_config
+        WHERE process_definition_key = #{processDefinitionKey} AND node_id = #{nodeId}
+    </delete>
+
+    <select id="selectByFormDefinitionId" resultMap="NodeConfigResult">
+        SELECT * FROM node_config
+        WHERE form_definition_id = #{formDefinitionId}
+        ORDER BY process_definition_key, node_id
+    </select>
+
+    <resultMap id="ProcessFormAggResult" type="java.util.HashMap">
+        <result property="formDefinitionId" column="form_definition_id"/>
+        <result property="processDefinitionKey" column="process_definition_key"/>
+        <result property="nodeIdList" column="node_id_list"/>
+        <result property="nodeNameList" column="node_name_list"/>
+    </resultMap>
+
+    <select id="selectDistinctFormsByProcess" resultMap="ProcessFormAggResult">
+        SELECT form_definition_id,
+               process_definition_key,
+               GROUP_CONCAT(node_id ORDER BY node_id SEPARATOR ',') AS node_id_list,
+               GROUP_CONCAT(node_name ORDER BY node_id SEPARATOR ',') AS node_name_list
+        FROM node_config
+        WHERE process_definition_key = #{processDefinitionKey}
+          AND form_definition_id IS NOT NULL
+        GROUP BY form_definition_id, process_definition_key
+    </select>
+
+    <delete id="deleteNotInNodes">
+        DELETE FROM node_config
+        WHERE process_definition_key = #{processDefinitionKey}
+        <if test="nodeIds != null and nodeIds.size() > 0">
+            AND node_id NOT IN
+            <foreach collection="nodeIds" item="nid" open="(" separator="," close=")">
+                #{nid}
+            </foreach>
+        </if>
+    </delete>
+
+    <!-- 统计引用指定表单的流程定义数量（去重） -->
+    <select id="countProcessDefinitionsByFormId" resultType="int">
+        SELECT COUNT(DISTINCT nc.process_definition_key)
+        FROM node_config nc
+        <if test="onlyActive">
+            INNER JOIN ACT_RE_PROCDEF p ON nc.process_definition_key = p.KEY_
+                AND p.SUSPENSION_STATE_ = 1
+        </if>
+        WHERE nc.form_definition_id = #{formDefinitionId}
+    </select>
+
+</mapper>
