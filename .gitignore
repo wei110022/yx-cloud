@@ -8,3 +8,10 @@
 /yx-im/target/
 /yx-system/target/
 /yx-cloud-ui/dist/
+/.idea/
+/logs/
+# Added by code-review-graph
+.code-review-graph/
+/.kiro/
+/.vscode/
+/tools/
